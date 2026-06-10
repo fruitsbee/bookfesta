@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>수곡초를 만난 건 행운이야 영역 모의평가</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; background:#f4f4f4; color:#111; line-height:1.6; }
+  .screen { max-width: 760px; margin:0 auto; padding:18px 14px 110px; }
+  .hero, .card, .result-card { background:#fffdf8; border:2px solid #202020; border-radius:20px; box-shadow:6px 6px 0 #202020; padding:20px 16px; margin-bottom:18px; }
+  .hero { text-align:center; }
+  .badge { display:inline-block; border:1.5px solid #202020; border-radius:999px; background:#f7ead0; padding:5px 12px; font-weight:900; font-size:14px; margin-bottom:10px; }
+  h1 { margin:4px 0 6px; font-size:26px; line-height:1.2; letter-spacing:-.05em; }
+  .sub { color:#666; font-size:15px; }
+  .name-box { margin-top:18px; display:grid; gap:10px; }
+  input[type="text"] { width:100%; border:2px solid #202020; border-radius:14px; padding:15px 14px; font-size:20px; }
+  .hidden { display:none !important; }
+  .passage { border:1.5px solid #333; background:#f8f8f8; border-radius:12px; padding:13px 12px; margin-bottom:12px; font-size:18px; white-space:pre-line; }
+  .q-title { font-weight:950; font-size:18px; margin-bottom:10px; letter-spacing:-.03em; }
+  .choices { display:grid; gap:9px; }
+  label.choice { display:grid; grid-template-columns:36px 1fr; gap:6px; align-items:start; border:1.5px solid #ddd; border-radius:14px; padding:13px 11px; background:#fff; font-size:18px; cursor:pointer; }
+  label.choice.selected { border-color:#202020; background:#f7ead0; font-weight:800; }
+  input[type="radio"] { transform:scale(1.2); margin-top:5px; }
+  .bottom-bar { position:fixed; left:0; right:0; bottom:0; background:rgba(255,255,255,.96); border-top:2px solid #202020; padding:12px 14px; display:flex; gap:8px; justify-content:center; z-index:20; }
+  button { border:2px solid #202020; border-radius:14px; padding:14px 16px; background:#202020; color:#fff; font-size:17px; font-weight:900; cursor:pointer; }
+  button.secondary { background:#fff; color:#202020; }
+  .progress { text-align:center; color:#555; font-weight:800; margin:8px 0 12px; }
+  .result-card { text-align:center; }
+  .score { font-size:76px; line-height:1; font-weight:950; letter-spacing:-.06em; margin:4px 0 8px; }
+  .score span { font-size:28px; margin-left:3px; }
+  .correct { font-size:19px; font-weight:850; margin-bottom:18px; }
+  .rank { border:2px solid #202020; border-radius:16px; padding:14px 12px; background:#f8f8f8; margin-bottom:18px; }
+  .rank small { display:block; color:#666; font-size:13px; margin-bottom:4px; }
+  .rank strong { font-size:22px; letter-spacing:-.04em; }
+  .stats { display:grid; grid-template-columns:repeat(3,1fr); border:1.5px solid #202020; border-radius:14px; overflow:hidden; margin-bottom:18px; }
+  .stat { padding:10px 4px; border-right:1.5px solid #202020; background:#fff; }
+  .stat:last-child { border-right:0; }
+  .stat b { display:block; font-size:18px; }
+  .stat span { display:block; font-size:12px; color:#666; }
+  .comment { font-size:16px; line-height:1.65; margin:16px 4px 20px; }
+  .quote { border-left:4px solid #202020; text-align:left; background:#f7ead0; padding:12px 14px; border-radius:10px; font-size:15px; line-height:1.55; margin-bottom:20px; }
+  .review { display:none; margin-top:18px; text-align:left; border-top:2px dashed #aaa; padding-top:14px; }
+  .review.show { display:block; }
+  .item { padding:10px; border:1px solid #ddd; border-radius:10px; background:white; margin-bottom:8px; font-size:15px; }
+  .ok { font-weight:900; }
+  .no { font-weight:900; }
+</style>
+</head>
+<body>
+<div class="screen">
+  <section id="start" class="hero">
+    <div class="badge">출판기념 책잔치 특별판</div>
+    <h1>수곡초 모의평가</h1>
+    <div class="sub">「수곡초를 만난 건 행운이야」<br>언어와 수곡생활 영역</div>
+    <div class="name-box">
+      <input id="nameInput" type="text" placeholder="이름을 적어 주세요" autocomplete="name" />
+      <button onclick="startQuiz()">다음</button>
+    </div>
+  </section>
+  <section id="quizWrap" class="hidden">
+    <div class="progress" id="progress"></div>
+    <form id="quiz"></form>
+  </section>
+  <section id="result" class="result-card hidden"></section>
+</div>
+<div id="quizBar" class="bottom-bar hidden"><button onclick="gradeQuiz()">제출하고 채점하기</button><button class="secondary" onclick="window.print()">인쇄</button></div>
+<div id="resultBar" class="bottom-bar hidden"><button onclick="toggleReview()">정답 해설 보기</button><button class="secondary" onclick="resetQuiz()">다시 풀기</button></div>
+<script>
+const QUESTIONS=[{"n":1,"passage":"어떤 보호자는 작은 시골학교에 아이를 보내며 걱정했다. 그런데 몇 년 뒤 그는 통학버스를 요구하고, 체육관 건립을 위해 기관을 찾아다니고, 학교장 선출 방식까지 공부하고 있었다.","q":"이 사람에게 가장 크게 일어난 변화는?","choices":["학부모가 교사가 되었다.","학교를 소비하는 사람에서 함께 만드는 사람이 되었다.","시골이 좋아졌다.","출퇴근 거리가 짧아졌다.","운동을 좋아하게 되었다."],"answer":2,"explain":"‘내 아이의 학교’에서 ‘우리 아이들의 학교’로 관점이 확장된 장면입니다."},{"n":2,"passage":"","q":"이 사람이 가장 동의할 가능성이 높은 말은?","choices":["학교 일은 학교가 알아서 해야 한다.","내 아이만 잘 되면 된다.","필요한 일이 있으면 함께 만든다.","학부모는 참관자다.","교육은 전문가만의 영역이다."],"answer":3,"explain":"필요를 발견하면 공동체가 함께 움직인다는 태도가 핵심입니다."},{"n":3,"passage":"다음은 어느 교실에서 실제로 나왔을 법한 말이다. “안 될 것 같아도 한 번 해보자.”","q":"이 말과 가장 거리가 먼 것은?","choices":["연극 무대에 올라가기","처음 드론을 날려보기","발표에 도전하기","실패할 것 같으니 시작도 안 하기","목공을 처음 배워보기"],"answer":4,"explain":"결과보다 시도와 도전이 핵심입니다."},{"n":4,"passage":"","q":"이 교사가 가장 싫어할 가능성이 높은 학생의 말은?","choices":["한 번 해볼게요.","잘 안돼도 해볼게요.","친구랑 같이 해볼게요.","어차피 안 될 것 같아요.","처음이라 떨려요."],"answer":4,"explain":"떨림은 괜찮지만, 시작 전 포기는 가장 거리가 멉니다."},{"n":5,"passage":"학생 둘이 크게 다퉜다. 어른들은 바로 누가 잘못했는지 묻지 않았다.","q":"가장 먼저 나올 질문은?","choices":["누가 먼저 시작했니?","몇 번이나 그랬니?","어떤 마음이었니?","부모님은 아시니?","반성문 쓸래?"],"answer":3,"explain":"갈등중재의 출발은 판정이 아니라 마음과 사정을 듣는 데 있습니다."},{"n":6,"passage":"","q":"이 상황에서 중요하게 생각하는 것은?","choices":["처벌","승패","체면","이해","기록"],"answer":4,"explain":"누가 이겼는가보다 서로를 이해하고 관계를 회복하는 과정이 중요합니다."},{"n":7,"passage":"어느 교실에서는 1교시가 거의 끝나가는데도 국어, 수학, 사회 어느 과목도 시작하지 않았다. 아이들은 줄넘기를 하고, 오늘 스스로 성장할 목표를 적고, 친구와 이야기를 나누고 있었다.","q":"이 교사가 가장 중요하게 생각하는 것은?","choices":["진도","속도","성장의 준비운동","단원 평가","문제집 풀이"],"answer":3,"explain":"교과 진도 이전에 스스로 성장할 준비를 만드는 루틴이 중심입니다."},{"n":8,"passage":"","q":"다음 중 이 교실 학생이 가장 자주 적을 가능성이 높은 문장은?","choices":["오늘은 아무 생각 없이 지낸다.","오늘은 선생님 눈을 피한다.","오늘은 친구보다 점수를 높게 받는다.","오늘은 내가 성장할 한 가지를 실천한다.","오늘은 숙제를 안 들키게 한다."],"answer":4,"explain":"줄넘기와 성장노트, 친구·교사와의 대화로 이어지는 루틴을 반영했습니다."},{"n":9,"passage":"다음 중 어느 학교의 축제를 설명한 것이다. 학생들이 기획한다. 학생들이 회의한다. 학생들이 실수한다. 학생들이 다시 만든다.","q":"이 축제의 핵심 가치는?","choices":["완벽함","효율","참여","순위","예산"],"answer":3,"explain":"학생이 행사의 관객이 아니라 생산자가 되는 경험입니다."},{"n":10,"passage":"","q":"축제가 끝난 뒤 가장 자연스럽게 나올 말은?","choices":["다음에는 더 잘할 수 있을 것 같다.","학생들은 역시 준비하면 안 된다.","선생님이 다 했어야 한다.","실수했으니 실패다.","다시는 하지 말자."],"answer":1,"explain":"실수는 실패가 아니라 다음 시도를 위한 경험으로 남습니다."},{"n":11,"passage":"다음은 어느 학교의 평가관이다. 아이마다 성장 속도는 다르다.","q":"이 생각과 가장 가까운 것은?","choices":["같은 시험이면 같은 결과가 나와야 한다.","성장은 점수 하나로 설명할 수 있다.","사람마다 다른 모습으로 성장한다.","평가는 줄 세우기다.","평균이 가장 중요하다."],"answer":3,"explain":"따뜻한 평가는 변별보다 성장의 양상을 살피는 데 가깝습니다."},{"n":12,"passage":"","q":"“따뜻한 평가”에 가장 가까운 것은?","choices":["시험을 없앤다.","점수를 숨긴다.","성장 과정을 함께 본다.","모두 만점을 준다.","경쟁을 강화한다."],"answer":3,"explain":"평가를 없애자는 뜻이 아니라, 평가의 시선을 바꾸자는 뜻입니다."},{"n":13,"passage":"어느 교사는 문서를 싫어한 것이 아니다. 다만 아이들 만날 시간이 줄어드는 것을 싫어했다.","q":"이 생각과 가장 가까운 것은?","choices":["교육을 위한 행정","행정을 위한 교육","보고를 위한 보고","양식을 위한 양식","문서가 곧 교육"],"answer":1,"explain":"교육을 위해 불필요한 행정을 줄이자는 뜻입니다."},{"n":14,"passage":"","q":"다음 중 이 사람이 가장 행복할 상황은?","choices":["보고서 3건 추가","설문조사 5종 추가","공문 20건 추가","아이들과 이야기할 시간 증가","결재 단계 증가"],"answer":4,"explain":"교사를 아이들 곁으로 돌려보내는 것이 핵심입니다."},{"n":15,"passage":"어떤 교사는 다섯 명의 아이들과 한 학기를 보냈다. 학생 수는 적었지만 오히려 더 많은 것을 볼 수 있었다.","q":"작은 학교의 장점으로 가장 적절한 것은?","choices":["학생을 숫자로 보기 쉽다.","서로를 깊게 알 수 있다.","경쟁이 심해진다.","관계가 단순해진다.","업무가 사라진다."],"answer":2,"explain":"작은 학교의 힘은 관계의 밀도와 개별 학생을 깊게 보는 데 있습니다."},{"n":16,"passage":"","q":"다음 중 작은 학교에서 가장 자연스럽게 일어나는 일은?","choices":["같은 학년 이름도 모른다.","서로의 별명만 안다.","학년을 넘어 서로를 안다.","교사만 학생을 안다.","학생은 교사를 모른다."],"answer":3,"explain":"학년과 역할을 넘어 서로를 아는 관계망이 작은 학교의 장점입니다."},{"n":17,"passage":"어떤 교장은 학교를 설명하며 계속 ‘안전’을 이야기했다. 하지만 그는 안전을 CCTV 숫자로 설명하지 않았다.","q":"그가 말하는 안전과 가장 가까운 것은?","choices":["넘어지지 않는 것","사고가 없는 것","몸과 마음이 존중받는 것","규칙이 많은 것","감시가 많은 것"],"answer":3,"explain":"여기서 안전은 신체적 안전을 넘어 마음의 안전까지 포함합니다."},{"n":18,"passage":"","q":"이 학교가 중요하게 생각하는 배움의 조건은?","choices":["경쟁","불안","긴장","안전감","순위"],"answer":4,"explain":"배움은 불안보다 신뢰와 안전감 속에서 잘 일어난다는 관점입니다."},{"n":19,"passage":"책 전체를 가장 잘 요약할 수 있는 질문이다.","q":"수곡초를 움직이는 힘으로 가장 적절한 것은?","choices":["시설","예산","사람과 관계","성적","규정"],"answer":3,"explain":"책 전체의 중심축은 사람, 관계, 공동체의 경험입니다."},{"n":20,"passage":"","q":"책 제목 「수곡초를 만난 건 행운이야」에서 ‘행운’이 의미하는 것으로 가장 적절한 것은?","choices":["우연히 작은 학교에 입학한 것","우연히 좋은 성적을 받은 것","좋은 사람들과 함께 성장할 기회를 만난 것","체육관이 생긴 것","통학버스가 생긴 것"],"answer":3,"explain":"행운은 시설이나 성적이 아니라 함께 성장한 관계의 경험을 가리킵니다."}];
+let participantName=""; let startTime=null;
+function circled(n){return ["①","②","③","④","⑤"][n-1];}
+function esc(s){return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#039;');}
+function renderQuiz(){document.getElementById('quiz').innerHTML=QUESTIONS.map(item=>`<article class="card" id="q${item.n}">${item.passage?`<div class="passage">${esc(item.passage)}</div>`:''}<div class="q-title">${item.n}. ${esc(item.q)}</div><div class="choices">${item.choices.map((c,i)=>`<label class="choice"><input onchange="this.closest('.choices').querySelectorAll('.choice').forEach(x=>x.classList.remove('selected'));this.closest('.choice').classList.add('selected')" type="radio" name="q${item.n}" value="${i+1}"><span>${circled(i+1)} ${esc(c)}</span></label>`).join('')}</div></article>`).join('');}
+function startQuiz(){const name=document.getElementById('nameInput').value.trim(); if(!name){alert('이름을 먼저 적어 주세요.');return;} participantName=name; startTime=Date.now(); document.getElementById('start').classList.add('hidden'); document.getElementById('quizWrap').classList.remove('hidden'); document.getElementById('quizBar').classList.remove('hidden'); document.getElementById('progress').textContent=`${participantName}님, 20문항입니다. 한 문제당 5점입니다.`; renderQuiz();}
+function formatTime(sec){const m=Math.floor(sec/60); const s=sec%60; return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;}
+function gradeQuiz(){let correct=0; let review=''; QUESTIONS.forEach(item=>{const checked=document.querySelector(`input[name="q${item.n}"]:checked`); const selected=checked?Number(checked.value):0; const ok=selected===item.answer; if(ok) correct++; review+=`<div class="item"><b>${item.n}번</b> <span class="${ok?'ok':'no'}">${ok?'○ 정답':'× 오답 · 정답 '+circled(item.answer)}</span><br><small>${esc(item.explain)}</small></div>`;}); const total=QUESTIONS.length; const score=correct*5; const wrong=total-correct; const durationSec=Math.round((Date.now()-startTime)/1000); const durationText=formatTime(durationSec); const rank=score>=90?'수곡초 명예교장급':score>=80?'꽤 깊이 만난 사람':score>=60?'수곡초 재학생급':score>=40?'수곡초 전학생급':'수곡초 견학생급'; const comment=score>=90?'책 편집위원회에 강제 합류 가능한 수준입니다.':score>=80?'수곡초를 그냥 지나쳐 본 사람이 아니라, 이 학교가 왜 사람과 관계를 중요하게 말하는지 꽤 정확히 알고 있습니다.':score>=60?'수곡초는 만났습니다. 이제 행운의 이유를 조금 더 확인하면 됩니다.':score>=40?'아직 적응 중입니다. 책잔치가 끝나기 전에 몇 장 더 넘겨보십시오.':'오늘 책 한 권을 더 가까이 두셔야 합니다.'; document.getElementById('quizWrap').classList.add('hidden'); document.getElementById('quizBar').classList.add('hidden'); const result=document.getElementById('result'); result.classList.remove('hidden'); document.getElementById('resultBar').classList.remove('hidden'); result.innerHTML=`<div class="badge">채점 결과</div><h1>${esc(participantName)}님의 결과</h1><div class="sub">20문항 × 5점 = 100점</div><div class="score">${score}<span>점</span></div><div class="correct">20문항 중 ${correct}문항 정답</div><div class="rank"><small>수곡초 이해도</small><strong>${rank}</strong></div><div class="stats"><div class="stat"><b>${correct}</b><span>정답</span></div><div class="stat"><b>${wrong}</b><span>오답</span></div><div class="stat"><b>${durationText}</b><span>풀이 시간</span></div></div><p class="comment">${comment}</p><div class="quote">“수곡초를 만난 건 행운이지만,<br>아직 몇 장은 더 읽어도 좋겠습니다.”</div><div id="review" class="review">${review}</div>`; window.scrollTo({top:0,behavior:'smooth'});}
+function toggleReview(){document.getElementById('review')?.classList.toggle('show');}
+function resetQuiz(){location.reload();}
+</script>
+</body>
+</html>
